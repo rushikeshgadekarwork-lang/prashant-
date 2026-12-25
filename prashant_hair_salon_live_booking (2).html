@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prashant Hair Salon - Live Booking</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Smooth subtle scrollbar inside phone frame */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-200 sm:py-6 text-slate-900 min-h-screen flex flex-col items-center justify-start">
+
+  <!-- Mobile-Friendly App Window Container -->
+  <div class="w-full max-w-[430px] min-h-screen sm:min-h-[820px] bg-slate-50 flex flex-col sm:rounded-[2.25rem] sm:shadow-2xl sm:border-[6px] sm:border-slate-900 overflow-x-hidden relative">
+
+    <!-- Top App Header -->
+    <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+      <div class="px-4 py-3.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-extrabold text-lg shadow-sm shrink-0">
+            <i class="fa-solid fa-scissors"></i>
+          </div>
+          <div>
+            <h1 id="headerShopName" class="text-base font-bold leading-tight tracking-tight">Prashant Hair Salon</h1>
+            <p class="text-[11px] text-slate-300 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse"></span>
+              Live Booking • <span id="todayDateLabel">Today</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="text-right shrink-0">
+          <span class="inline-flex items-center gap-1 bg-amber-500/15 border border-amber-400/30 text-amber-300 text-[11px] font-semibold px-2.5 py-1 rounded-full">
+            ₹50 Token
+          </span>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="px-4 pb-2.5">
+        <div class="grid grid-cols-2 gap-2 bg-slate-800/80 p-1 rounded-xl">
+          <button id="tabCustomer" type="button" class="py-2 px-3 rounded-lg text-xs font-semibold transition-all bg-white text-slate-900 shadow-sm flex items-center justify-center gap-2">
+            <i class="fa-regular fa-clock"></i>
+            <span>Slots (Booking)</span>
+          </button>
+          <button id="tabOwner" type="button" class="py-2 px-3 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white flex items-center justify-center gap-2">
+            <i class="fa-solid fa-user-shield"></i>
+            <span>Owner Panel</span>
+            <span id="ownerBadgeCount" class="hidden bg-rose-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">0</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 w-full px-3.5 py-4 pb-16 space-y-4">
+
+      <!-- CUSTOMER BOOKING VIEW -->
+      <section id="customerView" class="space-y-4">
+        <!-- Info Banner -->
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 flex items-start gap-2.5 shadow-sm">
+          <div class="w-7 h-7 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+            <i class="fa-solid fa-circle-info text-xs"></i>
+          </div>
+          <p class="text-[11px] leading-relaxed text-amber-950 font-medium">
+            <span class="font-bold">₹50 Token Final Bill madhe Adjust hoil (No Extra Charge).</span>
+            Slot select kelyavar <span class="font-bold">2 min (120 sec)</span> sathi tumchyasathi <span class="font-bold">LOCK</span> hoil.
+          </p>
+        </div>
+
+        <!-- Legend -->
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-1 text-[10px] font-semibold text-slate-600">
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Available</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Locked (2 min)</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Verify Pending</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Booked</span>
+        </div>
+
+        <!-- 8 Time Slots Grid -->
+        <div id="slotsGrid" class="grid grid-cols-2 gap-2.5">
+          <!-- Injected instantly by JS -->
+        </div>
+
+        <p class="text-center text-[10px] text-slate-400 pt-2">
+          8 Daily Slots • 1:00 PM – 2:00 PM Lunch Break • Standalone Ready
+        </p>
+      </section>
+
+      <!-- OWNER PANEL VIEW -->
+      <section id="ownerView" class="hidden space-y-4">
+        <!-- Payment Settings Card -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                <i class="fa-solid fa-wallet text-amber-600"></i> Payment Settings
+              </h2>
+              <p class="text-[11px] text-slate-500">Live QR & UPI app button auto-update hotil</p>
+            </div>
+            <span class="text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">Ready</span>
+          </div>
+
+          <form id="upiSettingsForm" class="space-y-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-1">Shop / Payee Name</label>
+              <input type="text" id="settingShopName" required placeholder="e.g. Prashant Hair Salon" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-slate-900" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-1">UPI ID (GPay / PhonePe / Paytm)</label>
+              <input type="text" id="settingUpiId" required placeholder="e.g. prashantsalon@upi" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono font-bold focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+            <button type="submit" class="w-full py-2.5 px-3 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shadow-sm flex items-center justify-center gap-1.5 transition">
+              <i class="fa-solid fa-floppy-disk"></i> Save UPI ID & Update QR
+            </button>
+          </form>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="grid grid-cols-3 gap-2">
+          <div class="bg-white border border-slate-200 rounded-xl p-2.5 text-center shadow-sm">
+            <p class="text-[10px] font-semibold text-slate-500 uppercase">Booked</p>
+            <p id="statBooked" class="text-lg font-extrabold text-rose-600">0</p>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-2.5 text-center shadow-sm">
+            <p class="text-[10px] font-semibold text-slate-500 uppercase">Pending</p>
+            <p id="statPending" class="text-lg font-extrabold text-blue-600">0</p>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-2.5 text-center shadow-sm">
+            <p class="text-[10px] font-semibold text-slate-500 uppercase">Available</p>
+            <p id="statAvailable" class="text-lg font-extrabold text-emerald-600">8</p>
+          </div>
+        </div>
+
+        <!-- Reset All Button -->
+        <button id="resetAllBtn" type="button" class="w-full py-2.5 px-3 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition">
+          <i class="fa-solid fa-rotate-left"></i> Reset All 8 Slots for New Day
+        </button>
+
+        <!-- Owner Slot List -->
+        <div id="ownerSlotsList" class="space-y-2.5">
+          <!-- Injected by JS -->
+        </div>
+      </section>
+    </main>
+
+    <!-- BOOKING & UPI PAYMENT MODAL -->
+    <div id="bookingModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-[430px] rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] overflow-y-auto">
+        <div class="sticky top-0 bg-white border-b border-slate-100 px-4 py-3 flex items-center justify-between z-10">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900">Slot Lock & ₹50 Pay</h3>
+            <p class="text-[11px] text-slate-500">Time: <span id="modalSlotTime" class="font-bold text-slate-800">--</span></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="modalCountdown" class="hidden bg-amber-100 text-amber-800 font-mono font-bold text-xs px-2.5 py-1 rounded-full">02:00</span>
+            <button id="closeBookingModal" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="p-4 space-y-4">
+          <!-- Step 1: Enter Name & WhatsApp to Lock Slot -->
+          <form id="lockStepForm" class="space-y-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-1">Tumche Naav (Name)</label>
+              <input type="text" id="custName" required placeholder="e.g. Rahul Patil" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-1">WhatsApp Number</label>
+              <input type="tel" id="custPhone" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
+            </div>
+            <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-md flex items-center justify-center gap-2 transition">
+              <i class="fa-solid fa-lock"></i> Slot Lock Kara (2 Min) & Pay ₹50
+            </button>
+          </form>
+
+          <!-- Step 2: UPI QR & UTR Submission (shown after locking) -->
+          <div id="paymentStepBox" class="hidden space-y-3">
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col items-center text-center">
+              <div class="bg-white p-2 rounded-2xl shadow-sm border border-slate-200 mb-2">
+                <img
+                  id="dynamicQrImg"
+                  src=""
+                  alt="UPI QR Code"
+                  class="w-36 h-36 rounded-lg object-contain"
+                  onerror="this.src='https://placehold.co/160x160/f1f5f9/0f172a?text=UPI+QR'"
+                />
+              </div>
+              <p class="text-sm font-extrabold text-slate-900">Pay ₹50 via GPay / PhonePe / Paytm</p>
+              <p id="payModalPayeeLabel" class="text-[11px] font-medium text-slate-500 mt-0.5">To: Prashant Hair Salon</p>
+
+              <!-- Mobile UPI Deep Link -->
+              <a id="upiDeepLinkBtn" href="#" class="mt-3 w-full py-2.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-sm flex items-center justify-center gap-2 transition">
+                <i class="fa-solid fa-mobile-screen-button"></i>
+                <span>Pay ₹50 via UPI App (GPay / PhonePe)</span>
+              </a>
+
+              <!-- Copyable UPI ID -->
+              <div class="mt-2.5 flex items-center gap-2 bg-white border border-slate-300 rounded-xl px-3 py-1.5">
+                <code id="upiIdText" class="text-xs font-bold text-slate-800">prashantsalon@upi</code>
+                <button type="button" id="copyUpiBtn" class="text-xs font-semibold text-amber-700 hover:text-amber-800">
+                  <i class="fa-regular fa-copy"></i> Copy
+                </button>
+              </div>
+            </div>
+
+            <!-- UTR Confirmation Form -->
+            <form id="utrForm" class="space-y-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-1">UPI UTR che shevtche 4 ank (Last 4 Digits)</label>
+                <input type="text" id="utrInput" required pattern="[0-9]{4}" maxlength="4" placeholder="e.g. 4829" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-mono font-bold tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-blue-600" />
+              </div>
+              <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm rounded-xl shadow-md flex items-center justify-center gap-2 transition">
+                <i class="fa-solid fa-paper-plane"></i> Submit Payment Confirmation
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WAITLIST MODAL -->
+    <div id="waitlistModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-[430px] rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900">Waitlist madhe ya</h3>
+            <p class="text-[11px] text-slate-500">Slot: <span id="waitlistSlotTime" class="font-bold text-slate-800">--</span></p>
+          </div>
+          <button id="closeWaitlistModal" type="button" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <form id="waitlistForm" class="p-4 space-y-3">
+          <p class="text-[11px] text-slate-600 bg-amber-50 border border-amber-200 rounded-xl p-2.5">
+            Jar payment 2 minitat nahi zala, tar Prashant tumhala WhatsApp var message karel.
+          </p>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Tumche Naav (Name)</label>
+            <input type="text" id="waitName" required placeholder="e.g. Amit Shinde" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">WhatsApp Number</label>
+            <input type="tel" id="waitPhone" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
+          </div>
+          <button type="submit" class="w-full py-3 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-sm rounded-xl shadow-md transition">
+            Join Waitlist
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Custom Confirm Modal (No browser confirm/alert) -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-[60] bg-slate-900/60 flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-xs rounded-2xl p-4 shadow-2xl space-y-3 text-center">
+        <p id="confirmMessage" class="text-sm font-semibold text-slate-800">Are you sure?</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="confirmCancelBtn" type="button" class="py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold text-xs">Cancel</button>
+          <button id="confirmOkBtn" type="button" class="py-2 rounded-xl bg-rose-600 text-white font-bold text-xs">Yes, Confirm</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] max-w-[380px] w-[90%] px-4 py-2.5 rounded-xl shadow-xl text-xs font-bold text-white text-center transition-all"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // PRASHANT HAIR SALON - STANDALONE + FIREBASE-READY BOOKING APP
+    // =========================================================================
+
+    const STORAGE_KEY_SLOTS = 'prashant_salon_slots_v2';
+    const STORAGE_KEY_SETTINGS = 'prashant_salon_settings_v2';
+    const LOCK_DURATION_MS = 120 * 1000; // 2 minutes (120 seconds)
+
+    // Exact 8 requested slots (12:00 PM midday slot before lunch break)
+    const DEFAULT_SLOT_TIMES = [
+      { id: 'slot_0900', time: '9:00 AM' },
+      { id: 'slot_1000', time: '10:00 AM' },
+      { id: 'slot_1100', time: '11:00 AM' },
+      { id: 'slot_1200', time: '12:00 PM' },
+      { id: 'slot_1400', time: '2:00 PM' },
+      { id: 'slot_1500', time: '3:00 PM' },
+      { id: 'slot_1600', time: '4:00 PM' },
+      { id: 'slot_1700', time: '5:00 PM' }
+    ];
+
+    let activeBookingSlotId = null;
+    let activeWaitlistSlotId = null;
+    let confirmCallback = null;
+
+    // Create fresh 8 slots array
+    function createInitialSlots() {
+      return DEFAULT_SLOT_TIMES.map((s) => ({
+        id: s.id,
+        time: s.time,
+        status: 'available', // available | locked | pending | booked
+        customerName: '',
+        customerPhone: '',
+        utr: '',
+        lockUntil: 0,
+        waitlist: []
+      }));
+    }
+
+    // Load & Save Settings (localStorage)
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_SETTINGS);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { shopName: 'Prashant Hair Salon', upiId: 'prashantsalon@upi' };
+    }
+
+    function saveSettings(settings) {
+      localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
+    }
+
+    // Load & Save Slots (localStorage)
+    function loadSlots() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_SLOTS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length === DEFAULT_SLOT_TIMES.length) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      const fresh = createInitialSlots();
+      saveSlots(fresh);
+      return fresh;
+    }
+
+    function saveSlots(slots) {
+      localStorage.setItem(STORAGE_KEY_SLOTS, JSON.stringify(slots));
+    }
+
+    let salonSettings = loadSettings();
+    let slotsData = loadSlots();
+
+    // Auto-release expired 2-minute locks
+    function cleanupExpiredLocks() {
+      const now = Date.now();
+      let changed = false;
+      slotsData.forEach((slot) => {
+        if (slot.status === 'locked' && slot.lockUntil && now >= slot.lockUntil) {
+          slot.status = 'available';
+          slot.customerName = '';
+          slot.customerPhone = '';
+          slot.utr = '';
+          slot.lockUntil = 0;
+          changed = true;
+        }
+      });
+      if (changed) saveSlots(slotsData);
+    }
+
+    // Format remaining ms as MM:SS
+    function formatTimeLeft(ms) {
+      const totalSec = Math.max(0, Math.ceil(ms / 1000));
+      const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    // Show toast notification
+    let toastTimer = null;
+    function showToast(msg, type = 'info') {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] max-w-[380px] w-[90%] px-4 py-2.5 rounded-xl shadow-xl text-xs font-bold text-white text-center transition-all';
+      if (type === 'success') el.classList.add('bg-emerald-600');
+      else if (type === 'error') el.classList.add('bg-rose-600');
+      else el.classList.add('bg-slate-900');
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    // Custom confirm modal
+    function openConfirm(message, onOk) {
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onOk;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    document.getElementById('confirmCancelBtn').addEventListener('click', () => {
+      document.getElementById('confirmModal').classList.add('hidden');
+      confirmCallback = null;
+    });
+
+    document.getElementById('confirmOkBtn').addEventListener('click', () => {
+      document.getElementById('confirmModal').classList.add('hidden');
+      if (typeof confirmCallback === 'function') confirmCallback();
+      confirmCallback = null;
+    });
+
+    // Apply Shop Name & Dynamic UPI QR / Deep Link
+    function applySettingsUI() {
+      const safeName = salonSettings.shopName || 'Prashant Hair Salon';
+      const safeUpi = salonSettings.upiId || 'prashantsalon@upi';
+
+      document.getElementById('headerShopName').textContent = safeName;
+      document.getElementById('payModalPayeeLabel').textContent = `To: ${safeName}`;
+      document.getElementById('upiIdText').textContent = safeUpi;
+
+      const nameInput = document.getElementById('settingShopName');
+      const upiInput = document.getElementById('settingUpiId');
+      if (document.activeElement !== nameInput) nameInput.value = safeName;
+      if (document.activeElement !== upiInput) upiInput.value = safeUpi;
+
+      const upiUri = `upi://pay?pa=${encodeURIComponent(safeUpi)}&pn=${encodeURIComponent(safeName)}&am=50&cu=INR`;
+      document.getElementById('upiDeepLinkBtn').href = upiUri;
+      document.getElementById('dynamicQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(upiUri)}`;
+    }
+
+    // Render Customer 8-Slot Grid
+    function renderCustomerGrid() {
+      const grid = document.getElementById('slotsGrid');
+      const now = Date.now();
+      grid.innerHTML = '';
+
+      slotsData.forEach((slot) => {
+        const card = document.createElement('div');
+        let badge = '';
+        let actionBtn = '';
+        let borderCls = 'border-slate-200 bg-white';
+
+        if (slot.status === 'available') {
+          borderCls = 'border-emerald-200 bg-emerald-50/40';
+          badge = `<span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Available</span>`;
+          actionBtn = `<button type="button" onclick="openBookingModal('${slot.id}')" class="mt-2.5 w-full py-2 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs font-bold rounded-xl shadow-sm transition">Book Kara ₹50</button>`;
+        } else if (slot.status === 'locked') {
+          const left = formatTimeLeft(slot.lockUntil - now);
+          borderCls = 'border-amber-300 bg-amber-50/70';
+          badge = `<span class="text-[10px] font-bold text-amber-800 bg-amber-200 px-2 py-0.5 rounded-full font-mono">${left}</span>`;
+          actionBtn = `<button type="button" onclick="openWaitlistModal('${slot.id}')" class="mt-2.5 w-full py-2 bg-amber-500 hover:bg-amber-600 active:scale-[0.98] text-slate-950 text-[11px] font-bold rounded-xl shadow-sm transition">Waitlist madhe ya</button>`;
+        } else if (slot.status === 'pending') {
+          borderCls = 'border-blue-200 bg-blue-50/60';
+          badge = `<span class="text-[10px] font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded-full">Verify Pending</span>`;
+          actionBtn = `<button type="button" onclick="openWaitlistModal('${slot.id}')" class="mt-2.5 w-full py-2 bg-white border border-blue-300 text-blue-700 text-[11px] font-bold rounded-xl transition">Waitlist (${slot.waitlist.length})</button>`;
+        } else {
+          borderCls = 'border-rose-200 bg-rose-50/60';
+          badge = `<span class="text-[10px] font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-full">Booked</span>`;
+          actionBtn = `<button type="button" disabled class="mt-2.5 w-full py-2 bg-slate-200 text-slate-500 text-[11px] font-bold rounded-xl cursor-not-allowed">Full</button>`;
+        }
+
+        card.className = `rounded-2xl border p-3 shadow-sm flex flex-col justify-between ${borderCls}`;
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-sm font-extrabold text-slate-900">${slot.time}</span>
+            </div>
+            <div class="mt-1.5 flex items-center justify-between">
+              ${badge}
+              ${slot.waitlist.length > 0 ? `<span class="text-[10px] font-semibold text-slate-500"><i class="fa-solid fa-users text-[9px]"></i> ${slot.waitlist.length}</span>` : ''}
+            </div>
+          </div>
+          ${actionBtn}
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // Render Owner Panel
+    function renderOwnerPanel() {
+      const list = document.getElementById('ownerSlotsList');
+      const now = Date.now();
+      let bookedCount = 0;
+      let pendingCount = 0;
+      let availCount = 0;
+
+      list.innerHTML = '';
+
+      slotsData.forEach((slot) => {
+        if (slot.status === 'booked') bookedCount++;
+        else if (slot.status === 'pending') pendingCount++;
+        else if (slot.status === 'available') availCount++;
+
+        let statusChip = '';
+        if (slot.status === 'available') statusChip = `<span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">Available</span>`;
+        if (slot.status === 'locked') statusChip = `<span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-mono">Locked (${formatTimeLeft(slot.lockUntil - now)})</span>`;
+        if (slot.status === 'pending') statusChip = `<span class="text-[10px] font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">Verify Pending</span>`;
+        if (slot.status === 'booked') statusChip = `<span class="text-[10px] font-bold bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full">Booked</span>`;
+
+        const waCustMsg = encodeURIComponent(`Namaskar ${slot.customerName}, tumcha ${slot.time} cha slot ${salonSettings.shopName} madhe confirm zala aahe! (₹50 Token adjusted in bill)`);
+        const waCustLink = slot.customerPhone ? `https://wa.me/91${slot.customerPhone}?text=${waCustMsg}` : '';
+
+        const waitHtml = slot.waitlist.length > 0
+          ? `<div class="mt-2 pt-2 border-t border-slate-100 space-y-1">
+              <p class="text-[10px] font-bold text-slate-500 uppercase">Waitlist (${slot.waitlist.length})</p>
+              ${slot.waitlist.map((w) => {
+                const wMsg = encodeURIComponent(`Namaskar ${w.name}, ${slot.time} cha slot ataa khali aahe. Booking karaychi asel tar lagech reply kara - ${salonSettings.shopName}`);
+                return `<div class="flex items-center justify-between text-[11px] bg-slate-50 rounded-lg px-2 py-1">
+                  <span class="font-medium text-slate-700">${w.name} (${w.phone})</span>
+                  <a href="https://wa.me/91${w.phone}?text=${wMsg}" target="_blank" class="text-emerald-600 font-bold hover:underline"><i class="fa-brands fa-whatsapp"></i> Msg</a>
+                </div>`;
+              }).join('')}
+            </div>`
+          : '';
+
+        const card = document.createElement('div');
+        card.className = 'bg-white border border-slate-200 rounded-2xl p-3 shadow-sm';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-extrabold text-slate-900">${slot.time}</span>
+            ${statusChip}
+          </div>
+          ${slot.customerName ? `
+            <div class="mt-2 bg-slate-50 rounded-xl p-2 text-xs space-y-0.5">
+              <p class="font-bold text-slate-800">${slot.customerName} <span class="font-normal text-slate-500">(${slot.customerPhone})</span></p>
+              ${slot.utr ? `<p class="text-[11px] text-blue-700 font-mono font-bold">UTR Last 4: ${slot.utr}</p>` : ''}
+            </div>
+          ` : `<p class="mt-1 text-[11px] text-slate-400">No active booking</p>`}
+          <div class="mt-2.5 flex flex-wrap gap-1.5">
+            ${slot.status === 'pending' || slot.status === 'locked' ? `
+              <button type="button" onclick="confirmSlot('${slot.id}')" class="flex-1 py-1.5 px-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold rounded-lg transition">Confirm ₹50</button>
+            ` : ''}
+            ${waCustLink ? `
+              <a href="${waCustLink}" target="_blank" class="py-1.5 px-2.5 bg-green-50 border border-green-200 text-green-700 text-[11px] font-bold rounded-lg flex items-center gap-1"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+            ` : ''}
+            ${slot.status !== 'available' ? `
+              <button type="button" onclick="resetSingleSlot('${slot.id}')" class="py-1.5 px-2.5 bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-bold rounded-lg hover:bg-rose-100 transition">Free / Reset</button>
+            ` : ''}
+          </div>
+          ${waitHtml}
+        `;
+        list.appendChild(card);
+      });
+
+      document.getElementById('statBooked').textContent = bookedCount;
+      document.getElementById('statPending').textContent = pendingCount;
+      document.getElementById('statAvailable').textContent = availCount;
+
+      const badge = document.getElementById('ownerBadgeCount');
+      if (pendingCount > 0) {
+        badge.textContent = pendingCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    // Update Modal Countdown if open
+    function updateModalTimer() {
+      const el = document.getElementById('modalCountdown');
+      if (!activeBookingSlotId) return;
+      const slot = slotsData.find((s) => s.id === activeBookingSlotId);
+      if (slot && slot.status === 'locked') {
+        el.textContent = formatTimeLeft(slot.lockUntil - Date.now());
+        el.classList.remove('hidden');
+      } else {
+        el.classList.add('hidden');
+      }
+    }
+
+    function renderAll() {
+      cleanupExpiredLocks();
+      renderCustomerGrid();
+      renderOwnerPanel();
+      updateModalTimer();
+    }
+
+    // Global Actions
+    window.openBookingModal = function (slotId) {
+      const slot = slotsData.find((s) => s.id === slotId);
+      if (!slot || slot.status !== 'available') return;
+      activeBookingSlotId = slotId;
+      document.getElementById('modalSlotTime').textContent = slot.time;
+      document.getElementById('lockStepForm').classList.remove('hidden');
+      document.getElementById('paymentStepBox').classList.add('hidden');
+      document.getElementById('modalCountdown').classList.add('hidden');
+      document.getElementById('lockStepForm').reset();
+      document.getElementById('utrForm').reset();
+      document.getElementById('bookingModal').classList.remove('hidden');
+    };
+
+    window.openWaitlistModal = function (slotId) {
+      const slot = slotsData.find((s) => s.id === slotId);
+      if (!slot) return;
+      activeWaitlistSlotId = slotId;
+      document.getElementById('waitlistSlotTime').textContent = slot.time;
+      document.getElementById('waitlistForm').reset();
+      document.getElementById('waitlistModal').classList.remove('hidden');
+    };
+
+    window.confirmSlot = function (slotId) {
+      const slot = slotsData.find((s) => s.id === slotId);
+      if (!slot) return;
+      slot.status = 'booked';
+      slot.lockUntil = 0;
+      saveSlots(slotsData);
+      renderAll();
+      showToast(`${slot.time} slot confirmed!`, 'success');
+    };
+
+    window.resetSingleSlot = function (slotId) {
+      openConfirm('Ha slot free/reset karaycha ka?', () => {
+        const slot = slotsData.find((s) => s.id === slotId);
+        if (!slot) return;
+        slot.status = 'available';
+        slot.customerName = '';
+        slot.customerPhone = '';
+        slot.utr = '';
+        slot.lockUntil = 0;
+        slot.waitlist = [];
+        saveSlots(slotsData);
+        renderAll();
+        showToast(`${slot.time} slot reset zala.`, 'info');
+      });
+    };
+
+    // Modal Close Buttons
+    document.getElementById('closeBookingModal').addEventListener('click', () => {
+      document.getElementById('bookingModal').classList.add('hidden');
+      activeBookingSlotId = null;
+    });
+
+    document.getElementById('closeWaitlistModal').addEventListener('click', () => {
+      document.getElementById('waitlistModal').classList.add('hidden');
+      activeWaitlistSlotId = null;
+    });
+
+    // Step 1: Lock Slot for 2 minutes
+    document.getElementById('lockStepForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const slot = slotsData.find((s) => s.id === activeBookingSlotId);
+      if (!slot) return;
+      const name = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      slot.status = 'locked';
+      slot.customerName = name;
+      slot.customerPhone = phone;
+      slot.lockUntil = Date.now() + LOCK_DURATION_MS;
+      saveSlots(slotsData);
+      applySettingsUI();
+      document.getElementById('lockStepForm').classList.add('hidden');
+      document.getElementById('paymentStepBox').classList.remove('hidden');
+      renderAll();
+      showToast(`${slot.time} slot 2 min sathi LOCK zala!`, 'success');
+    });
+
+    // Step 2: Submit UTR
+    document.getElementById('utrForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const slot = slotsData.find((s) => s.id === activeBookingSlotId);
+      if (!slot) return;
+      slot.utr = document.getElementById('utrInput').value.trim();
+      slot.status = 'pending';
+      slot.lockUntil = 0;
+      saveSlots(slotsData);
+      document.getElementById('bookingModal').classList.add('hidden');
+      activeBookingSlotId = null;
+      renderAll();
+      showToast('UTR submit zala! Prashant verify karel.', 'success');
+    });
+
+    // Waitlist Submit
+    document.getElementById('waitlistForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const slot = slotsData.find((s) => s.id === activeWaitlistSlotId);
+      if (!slot) return;
+      slot.waitlist.push({
+        name: document.getElementById('waitName').value.trim(),
+        phone: document.getElementById('waitPhone').value.trim()
+      });
+      saveSlots(slotsData);
+      document.getElementById('waitlistModal').classList.add('hidden');
+      activeWaitlistSlotId = null;
+      renderAll();
+      showToast('Waitlist madhe nav add zala!', 'success');
+    });
+
+    // Copy UPI ID (iframe safe)
+    document.getElementById('copyUpiBtn').addEventListener('click', () => {
+      const upi = document.getElementById('upiIdText').textContent;
+      const temp = document.createElement('input');
+      temp.value = upi;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('UPI ID copy zala: ' + upi, 'success');
+    });
+
+    // Save Payment Settings
+    document.getElementById('upiSettingsForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const newName = document.getElementById('settingShopName').value.trim();
+      const newUpi = document.getElementById('settingUpiId').value.trim();
+      if (!newUpi.includes('@')) {
+        showToast('Valid UPI ID taka (e.g. yourname@okaxis)', 'error');
+        return;
+      }
+      salonSettings = { shopName: newName, upiId: newUpi };
+      saveSettings(salonSettings);
+      applySettingsUI();
+      renderAll();
+      showToast('UPI ID & Live QR update zala!', 'success');
+    });
+
+    // Reset All 8 Slots
+    document.getElementById('resetAllBtn').addEventListener('click', () => {
+      openConfirm('Sarva 8 slots navin divsa sathi reset karayche ka?', () => {
+        slotsData = createInitialSlots();
+        saveSlots(slotsData);
+        renderAll();
+        showToast('Sarva 8 slots reset zale!', 'success');
+      });
+    });
+
+    // Tab Switching
+    const tabCustomer = document.getElementById('tabCustomer');
+    const tabOwner = document.getElementById('tabOwner');
+    const customerView = document.getElementById('customerView');
+    const ownerView = document.getElementById('ownerView');
+
+    tabCustomer.addEventListener('click', () => {
+      customerView.classList.remove('hidden');
+      ownerView.classList.add('hidden');
+      tabCustomer.className = 'py-2 px-3 rounded-lg text-xs font-semibold transition-all bg-white text-slate-900 shadow-sm flex items-center justify-center gap-2';
+      tabOwner.className = 'py-2 px-3 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white flex items-center justify-center gap-2';
+    });
+
+    tabOwner.addEventListener('click', () => {
+      ownerView.classList.remove('hidden');
+      customerView.classList.add('hidden');
+      tabOwner.className = 'py-2 px-3 rounded-lg text-xs font-semibold transition-all bg-white text-slate-900 shadow-sm flex items-center justify-center gap-2';
+      tabCustomer.className = 'py-2 px-3 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white flex items-center justify-center gap-2';
+      renderOwnerPanel();
+    });
+
+    // Set Today's Date
+    document.getElementById('todayDateLabel').textContent = new Date().toLocaleDateString('en-IN', {
+      day: 'numeric',
+      month: 'short'
+    });
+
+    // Initial Instant Boot + 1-Second Live Countdown Ticker
+    applySettingsUI();
+    renderAll();
+    setInterval(renderAll, 1000);
+  </script>
+</body>
+</html>
